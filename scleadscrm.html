@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Leads CRM — Tucumán</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0f0f0f;
+    color: #f0f0f0;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .logo {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .logo span { color: #25d366; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat {
+    background: #1a1a1a;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .stat-label { font-size: 12px; color: #666; margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 600; color: #fff; }
+  .stat-value.green { color: #25d366; }
+  .stat-value.red { color: #ff4444; }
+  .stat-value.amber { color: #f59e0b; }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 0.5px solid #333;
+    background: transparent;
+    color: #888;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: #555; color: #ccc; }
+  .filter-btn.active { background: #25d366; color: #000; border-color: #25d366; font-weight: 500; }
+
+  .search-bar {
+    width: 100%;
+    padding: 10px 16px;
+    background: #1a1a1a;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 10px;
+    color: #f0f0f0;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    margin-bottom: 20px;
+    outline: none;
+  }
+
+  .search-bar:focus { border-color: #25d366; }
+  .search-bar::placeholder { color: #444; }
+
+  .leads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .lead-card {
+    background: #1a1a1a;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 14px;
+    padding: 18px;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lead-card:hover { border-color: #444; }
+  .lead-card.alta { border-left: 3px solid #ff4444; }
+  .lead-card.media { border-left: 3px solid #f59e0b; }
+
+  .lead-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .lead-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+    flex: 1;
+    margin-right: 8px;
+  }
+
+  .priority-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .priority-badge.alta { background: #2a1010; color: #ff6666; border: 0.5px solid #441010; }
+  .priority-badge.media { background: #2a1f00; color: #f59e0b; border: 0.5px solid #44300a; }
+
+  .lead-rubro {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .lead-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #888;
+  }
+
+  .info-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    opacity: 0.5;
+  }
+
+  .info-row a { color: #4a9eff; text-decoration: none; font-size: 12px; }
+  .info-row a:hover { color: #7ab8ff; }
+  .stars { color: #f59e0b; font-size: 12px; }
+
+  .ai-section {
+    background: #141414;
+    border: 0.5px solid #222;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+
+  .ai-label {
+    font-size: 10px;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #25d366;
+    display: inline-block;
+  }
+
+  .ai-message {
+    font-size: 12px;
+    color: #aaa;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .no-ai { font-size: 12px; color: #444; font-style: italic; }
+
+  .wa-btn {
+    width: 100%;
+    padding: 10px;
+    background: #25d366;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .wa-btn:hover { background: #20bc59; }
+
+  .wa-btn.disabled {
+    background: #1a2a1a;
+    color: #3a5a3a;
+    cursor: not-allowed;
+    border: 0.5px solid #2a3a2a;
+  }
+
+  .wa-icon { width: 16px; height: 16px; }
+
+  .no-web-tag {
+    font-size: 10px;
+    color: #ff6666;
+    background: #1a0a0a;
+    border: 0.5px solid #3a1010;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 60px;
+    color: #444;
+    font-size: 14px;
+    grid-column: 1 / -1;
+  }
+
+  .loading-dot {
+    display: inline-block;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  .empty {
+    text-align: center;
+    padding: 60px;
+    color: #444;
+    font-size: 14px;
+    grid-column: 1 / -1;
+  }
+
+  .copy-btn {
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    color: #555;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { border-color: #444; color: #888; }
+  .copy-btn.copied { color: #25d366; border-color: #25d366; }
+
+  .config-bar {
+    background: #1a1a1a;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .config-bar input {
+    flex: 1;
+    min-width: 180px;
+    background: #111;
+    border: 0.5px solid #333;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #ccc;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+  }
+
+  .config-bar input:focus { border-color: #25d366; }
+
+  .load-btn {
+    padding: 6px 14px;
+    background: #25d366;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .load-btn:hover { background: #20bc59; }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #1a1a1a;
+    border: 0.5px solid #333;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 420px;
+    width: 90%;
+  }
+
+  .modal-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 16px; }
+
+  .modal-message {
+    background: #111;
+    border: 0.5px solid #222;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px;
+    color: #ccc;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .modal-textarea {
+    width: 100%;
+    background: #111;
+    border: 0.5px solid #333;
+    border-radius: 8px;
+    padding: 12px;
+    color: #f0f0f0;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    resize: vertical;
+    min-height: 120px;
+    margin-bottom: 16px;
+    outline: none;
+    line-height: 1.6;
+  }
+
+  .modal-textarea:focus { border-color: #25d366; }
+  .modal-actions { display: flex; gap: 10px; }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 10px;
+    background: transparent;
+    border: 0.5px solid #333;
+    border-radius: 8px;
+    color: #888;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-send {
+    flex: 2;
+    padding: 10px;
+    background: #25d366;
+    border: none;
+    border-radius: 8px;
+    color: #000;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-send:hover { background: #20bc59; }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    body { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">SC <span>Leads</span> CRM</div>
+  <div style="font-size: 12px; color: #444;">Tucumán, Argentina</div>
+</div>
+
+<div class="config-bar">
+  <span style="white-space:nowrap;font-size:12px;">Sheet ID:</span>
+  <input type="text" id="sheet-id" placeholder="ID de tu Google Sheet..." />
+  <input type="text" id="api-key-input" placeholder="Google Sheets API Key..." />
+  <button class="load-btn" onclick="loadLeads()">Cargar leads</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Total leads</div><div class="stat-value" id="stat-total">—</div></div>
+  <div class="stat"><div class="stat-label">Sin web</div><div class="stat-value red" id="stat-sinweb">—</div></div>
+  <div class="stat"><div class="stat-label">Con web</div><div class="stat-value green" id="stat-conweb">—</div></div>
+  <div class="stat"><div class="stat-label">Prioridad alta</div><div class="stat-value amber" id="stat-alta">—</div></div>
+</div>
+
+<input type="text" class="search-bar" id="search" placeholder="Buscar por nombre, rubro o ciudad..." oninput="renderLeads()" />
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('todos', this)">Todos</button>
+  <button class="filter-btn" onclick="setFilter('alta', this)">Prioridad alta</button>
+  <button class="filter-btn" onclick="setFilter('media', this)">Prioridad media</button>
+  <button class="filter-btn" onclick="setFilter('sinweb', this)">Sin web</button>
+  <button class="filter-btn" onclick="setFilter('conweb', this)">Con web</button>
+</div>
+
+<div class="leads-grid" id="leads-grid">
+  <div class="loading" style="grid-column:1/-1;text-align:center;padding:60px;color:#444;">
+    <p>Ingresá tu Google API Key y el Sheet ID para cargar los leads</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Enviar WhatsApp</div>
+    <div class="modal-message" id="modal-preview"></div>
+    <textarea class="modal-textarea" id="modal-textarea" placeholder="Editá el mensaje antes de enviar..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <a class="btn-send" id="modal-wa-link" href="#" target="_blank">
+        <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Abrir WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+let allLeads = [];
+let currentFilter = 'todos';
+let currentPhone = '';
+
+function parseAI(str) {
+  if (!str) return null;
+  try {
+    const clean = str.replace(/```json|```/g,'').trim();
+    const match = clean.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+  } catch(e) {}
+  return null;
+}
+
+function cleanPhone(phone) {
+  if (!phone) return '';
+  let p = phone.replace(/[\s\-\(\)\+]/g,'');
+  if (p.startsWith('0')) p = '54' + p.slice(1);
+  if (!p.startsWith('54')) p = '54' + p;
+  if (p.startsWith('54') && !p.startsWith('549') && p.length === 12) p = '549' + p.slice(2);
+  return p;
+}
+
+function getStars(rating) {
+  const r = parseFloat(rating) || 0;
+  const full = Math.round(r);
+  return '★'.repeat(full) + '☆'.repeat(Math.max(0, 5 - full));
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeads();
+}
+
+function renderLeads() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const grid = document.getElementById('leads-grid');
+
+  let filtered = allLeads.filter(l => {
+    const matchSearch = !search ||
+      (l.nombre||'').toLowerCase().includes(search) ||
+      (l.rubro||'').toLowerCase().includes(search) ||
+      (l.ciudad||'').toLowerCase().includes(search);
+
+    const prioridad = (l.prioridad||'').toLowerCase();
+    const tieneWeb = !!(l.web && l.web.trim());
+
+    const matchFilter =
+      currentFilter === 'todos' ? true :
+      currentFilter === 'alta' ? prioridad.includes('alta') :
+      currentFilter === 'media' ? prioridad.includes('media') :
+      currentFilter === 'sinweb' ? !tieneWeb :
+      currentFilter === 'conweb' ? tieneWeb : true;
+
+    return matchSearch && matchFilter;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty">No se encontraron leads con ese criterio</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(l => {
+    const ai = parseAI(l.analisisIA);
+    const phone = cleanPhone(l.telefono);
+    const tieneWeb = !!(l.web && l.web.trim());
+    const prioridad = (l.prioridad||'').toLowerCase().includes('alta') ? 'alta' : 'media';
+    const waMsg = ai ? ai.whatsapp : `Hola ${l.nombre}! Soy Santiago de SC Softwares de Tucumán. Me gustaría contarte cómo podemos ayudar a tu negocio con automatizaciones y sistemas a medida. Tenés 5 minutos para una llamada?`;
+    const waMsgSafe = waMsg.replace(/\\/g,'\\\\').replace(/`/g,"'").replace(/"/g,'&quot;');
+
+    return `
+    <div class="lead-card ${prioridad}">
+      <div class="lead-header">
+        <div class="lead-name">${l.nombre || 'Sin nombre'}${!tieneWeb ? '<span class="no-web-tag">sin web</span>' : ''}</div>
+        <span class="priority-badge ${prioridad}">${prioridad === 'alta' ? '● Alta' : '● Media'}</span>
+      </div>
+      <div class="lead-rubro">${l.rubro || '—'} · ${l.ciudad || 'Tucumán'}</div>
+      <div class="lead-info">
+        ${l.telefono ? `<div class="info-row">
+          <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.01 2.18 2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92v2z"/></svg>
+          ${l.telefono}
+        </div>` : ''}
+        ${tieneWeb ? `<div class="info-row">
+          <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          <a href="${l.web}" target="_blank">${l.web.replace(/https?:\/\//,'').substring(0,35)}</a>
+        </div>` : ''}
+        ${l.rating ? `<div class="info-row"><span class="stars">${getStars(l.rating)}</span><span style="font-size:12px;margin-left:4px;">${l.rating}</span></div>` : ''}
+        ${l.estrategia ? `<div class="info-row" style="font-size:11px;color:#444;">${l.estrategia}</div>` : ''}
+      </div>
+      ${ai ? `
+      <div class="ai-section">
+        <div class="ai-label"><span class="ai-dot"></span>análisis ia · ${ai.calificacion || ''}</div>
+        <div class="ai-message">"${(ai.whatsapp || ai.motivo || '').substring(0,120)}..."</div>
+      </div>` : `<div class="ai-section"><div class="no-ai">Sin análisis IA aún</div></div>`}
+      ${phone ? `
+      <button class="copy-btn" id="copy-${phone}" onclick="copyMsg('${phone}', '${waMsgSafe}')">Copiar mensaje</button>
+      <button class="wa-btn" onclick="openModal('${l.nombre.replace(/'/g,"\\'")}', '${phone}', '${waMsgSafe}')">
+        <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enviar WhatsApp
+      </button>` : `<button class="wa-btn disabled">Sin número disponible</button>`}
+    </div>`;
+  }).join('');
+}
+
+function copyMsg(phone, msg) {
+  navigator.clipboard.writeText(msg.replace(/&quot;/g,'"'));
+  const btn = document.getElementById('copy-'+phone);
+  if (btn) { btn.textContent = '✓ Copiado!'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='Copiar mensaje'; btn.classList.remove('copied'); }, 2000); }
+}
+
+function openModal(nombre, phone, msg) {
+  currentPhone = phone;
+  const cleanMsg = msg.replace(/&quot;/g,'"');
+  document.getElementById('modal-title').textContent = 'Enviar a ' + nombre;
+  document.getElementById('modal-preview').textContent = cleanMsg;
+  document.getElementById('modal-textarea').value = cleanMsg;
+  updateWALink();
+  document.getElementById('modal').classList.add('open');
+}
+
+function updateWALink() {
+  const msg = document.getElementById('modal-textarea').value;
+  document.getElementById('modal-wa-link').href = `https://wa.me/${currentPhone}?text=${encodeURIComponent(msg)}`;
+}
+
+document.getElementById('modal-textarea').addEventListener('input', updateWALink);
+document.getElementById('modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+async function loadLeads() {
+  const sheetId = document.getElementById('sheet-id').value.trim();
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  const grid = document.getElementById('leads-grid');
+
+  if (!apiKey || !sheetId) {
+    grid.innerHTML = '<div class="empty">Completá el Sheet ID y la Google API Key para cargar los datos.</div>';
+    return;
+  }
+
+  grid.innerHTML = '<div class="loading"><span class="loading-dot">●</span><span class="loading-dot" style="animation-delay:0.2s">●</span><span class="loading-dot" style="animation-delay:0.4s">●</span><p style="margin-top:12px;">Cargando leads...</p></div>';
+
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/LEADS?key=${apiKey}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.error) { grid.innerHTML = `<div class="empty">Error: ${data.error.message}</div>`; return; }
+
+    const rows = data.values || [];
+    if (rows.length < 2) { grid.innerHTML = '<div class="empty">No hay leads en la hoja</div>'; return; }
+
+    const headers = rows[0];
+    const idx = (name) => headers.findIndex(h => h.toLowerCase().includes(name.toLowerCase()));
+
+    allLeads = rows.slice(1).map(r => ({
+      nombre: r[idx('nombre')] || '',
+      telefono: r[idx('tel')] || '',
+      direccion: r[idx('dire')] || '',
+      web: r[idx('web')] || '',
+      rating: r[idx('rating')] || '',
+      rubro: r[idx('rubro')] || '',
+      ciudad: r[idx('ciudad')] || '',
+      prioridad: r[idx('prioridad')] || '',
+      estrategia: r[idx('estrategia')] || '',
+      analisisIA: r[idx('anali')] || ''
+    })).filter(l => l.nombre);
+
+    document.getElementById('stat-total').textContent = allLeads.length;
+    document.getElementById('stat-sinweb').textContent = allLeads.filter(l => !l.web).length;
+    document.getElementById('stat-conweb').textContent = allLeads.filter(l => l.web).length;
+    document.getElementById('stat-alta').textContent = allLeads.filter(l => (l.prioridad||'').toLowerCase().includes('alta')).length;
+
+    renderLeads();
+  } catch(e) {
+    grid.innerHTML = `<div class="empty">Error al conectar. Verificá tu API Key y Sheet ID.<br><small style="color:#555">${e.message}</small></div>`;
+  }
+}
+</script>
+</body>
+</html>
